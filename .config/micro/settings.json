@@ -1,0 +1,13 @@
+{
+  "colorscheme": "catppuccin-mocha-transparent",
+  "truecolor": "on",
+  "tabstospaces": true,
+  "tabsize": 4,
+  "autoindent": true,
+  "syntax": true,
+  "hlsearch": true,
+  "scrollbar": true,
+  "mouse": true,
+  "savecursor": true,
+  "saveundo": true
+}

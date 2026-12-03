@@ -1,97 +1,89 @@
-# Tokyo Night theme for Starship
-format = """\
-[](#7dcfff)\
-$os\
-$username\
-[](bg:#1a1b26 fg:#7dcfff)\
-$directory\
-$git_branch\
-$git_status\
-$fill\
-$nix_shell\
-$nodejs\
-$rust\
-$python\
-$elixir\
-$cmd_duration\
-$line_break\
-$character\
-"""
+# ~/.config/starship.toml — Furry Mocha
+# Prompt de duas linhas, paleta Catppuccin Mocha, motivo de gato.
 
-palette = "tokyo_night"
+add_newline = true
+command_timeout = 1000
 
-[palettes.tokyo_night]
-blue = "#7aa2f7"
-cyan = "#7dcfff"
-green = "#9ece6a"
-magenta = "#bb9af7"
-orange = "#ff9e64"
-peach = "#f7768e"
-purple = "#9d7cd8"
-red = "#f7768e"
-yellow = "#e0af68"
-white = "#c0caf5"
-gray = "#414868"
-bg = "#1a1b26"
+format = """
+[╭─](bold #89b4fa)[🐾 ](bold #f5c2e7)[$username](bold #f5c2e7)[@](bold #6c7086)[$hostname](bold #cba6f7)[ ](bold #6c7086)[$directory](bold #89b4fa)$git_branch$git_status$cmd_duration$python$nodejs$rust$golang$java$docker_context
+[╰─](bold #89b4fa)$status[❯](bold #f5c2e7) """
 
-[os]
-disabled = false
-style = "bg:#1d202f fg:#c0caf5"
-format = "[ $symbol]($style)"
-[os.symbols]
-Android = " "
+continuation_prompt = '[╰─](bold #89b4fa)[❯](bold #f5c2e7) '
+right_format = '$time'
 
 [username]
 show_always = true
-style_user = "bg:#7aa2f7 fg:#1a1b26"
-format = "[ $user ]($style)"
+style_user = 'bold #f5c2e7'
+style_root = 'bold #f38ba8'
+format = '[$user]($style)'
+
+[hostname]
+ssh_only = false
+trim_at = '.'
+style = 'bold #cba6f7'
+format = '[$hostname]($style)'
 
 [directory]
-style = "bg:#1a1b26 fg:#7dcfff"
-format = "[ $path ]($style)"
+style = 'bold #89b4fa'
+repo_root_style = 'bold #f5c2e7'
+read_only = ' 🔒'
+read_only_style = 'bold #f38ba8'
 truncation_length = 3
-truncation_symbol = "…/"
+truncate_to_repo = false
+format = '[$path]($style)[$read_only]($read_only_style)'
 
 [git_branch]
-style = "bg:#1a1b26 fg:#bb9af7"
-format = "[ $symbol$branch ]($style)"
+symbol = "\uf418 "
+style = 'bold #cba6f7'
+format = '[ $symbol$branch]($style)'
 
 [git_status]
-style = "bg:#1a1b26 fg:#f7768e"
-format = "[$all_status$ahead_behind ]($style)"
-conflicted = "🏳"
-ahead = "⇡${count}"
-behind = "⇣${count}"
-diverged = "⇕${count}"
-
-[nodejs]
-format = "[ $symbol($version )]($style)"
-style = "bg:#1a1b26 fg:#9ece6a"
-
-[rust]
-format = "[ $symbol($version )]($style)"
-style = "bg:#1a1b26 fg:#e0af68"
-
-[python]
-format = "[ $symbol($version )]($style)"
-style = "bg:#1a1b26 fg:#ff9e64"
-
-[elixir]
-format = "[ $symbol($version )]($style)"
-style = "bg:#1a1b26 fg:#bb9af7"
-
-[nix_shell]
-format = "[ $symbol$state ]($style)"
-style = "bg:#1a1b26 fg:#7dcfff"
+style = 'bold #f9e2af'
+format = '([$all_status$ahead_behind ]($style))'
 
 [cmd_duration]
-format = "[ ⏱ $duration ]($style)"
-style = "bg:#1a1b26 fg:#e0af68"
+min_time = 2000
+show_milliseconds = false
+style = 'bold #f9e2af'
+format = '[ 󰔚 $duration]($style)'
 
-[fill]
-style = "bg:#1a1b26 fg:#c0caf5"
+[status]
+disabled = false
+style = 'bold #f38ba8'
+format = '[✘ $status]($style) '
 
-[character]
-success_symbol = "[ ](bold fg:#7aa2f7)"
-error_symbol = "[ ](bold fg:#f7768e)"
-vimcmd_symbol = "[ ](bold fg:#bb9af7)"
+[time]
+disabled = false
+time_format = '%H:%M'
+style = '#6c7086'
+format = '[$time]($style)'
+
+[python]
+style = 'bold #f9e2af'
+symbol = '🐍 '
+format = '[ $symbol($version)]($style)'
+
+[nodejs]
+style = 'bold #a6e3a1'
+symbol = '⬢ '
+format = '[ $symbol($version)]($style)'
+
+[rust]
+style = 'bold #f38ba8'
+symbol = '🦀 '
+format = '[ $symbol($version)]($style)'
+
+[golang]
+style = 'bold #89dceb'
+symbol = '🐹 '
+format = '[ $symbol($version)]($style)'
+
+[java]
+style = 'bold #fab387'
+symbol = '☕ '
+format = '[ $symbol($version)]($style)'
+
+[docker_context]
+style = 'bold #89b4fa'
+symbol = '🐳 '
+format = '[ $symbol$context]($style)'

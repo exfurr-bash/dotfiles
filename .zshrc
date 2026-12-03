@@ -1,162 +1,271 @@
-# ──────────────────────────────────────────────
-# GENTOO ZSH RC — Tokyo Night Edition
-# ──────────────────────────────────────────────
+#
+# ~/.zshrc — Furry Mocha
+# zsh leve: plugins do Arch + Starship, sem Oh My Zsh.
+#
 
-# ─── Environment ───────────────────────────────────────────────────
-export EDITOR="nvim" # Alterado de nano para nvim para combinar com seus aliases
-export PAGER="less -R" # Pager padrão mais robusto que o cat
-export BAT_THEME="tokyonight_night"
-export SHELL="/usr/bin/zsh"
-
-# OpenCode Path
-export PATH="/home/iris/.opencode/bin:$PATH"
-
-# ─── History ───────────────────────────────────────────────────────
+# ─────────────────────────────────────────────────────────────
+# Histórico
+# ─────────────────────────────────────────────────────────────
 HISTFILE="$HOME/.zsh_history"
-HISTSIZE=10000
-SAVEHIST=20000
+HISTSIZE=100000
+SAVEHIST=100000
+
 setopt SHARE_HISTORY
-setopt HIST_IGNORE_DUPS
+setopt EXTENDED_HISTORY
+setopt HIST_IGNORE_ALL_DUPS
 setopt HIST_IGNORE_SPACE
 setopt HIST_REDUCE_BLANKS
-setopt HIST_VERIFY
-setopt APPEND_HISTORY
+setopt HIST_SAVE_NO_DUPS
+setopt HIST_FIND_NO_DUPS
 
-# ─── Completion ────────────────────────────────────────────────────
-autoload -Uz compinit && compinit
+# ─────────────────────────────────────────────────────────────
+# Navegação e qualidade de vida
+# ─────────────────────────────────────────────────────────────
+setopt AUTO_CD
+setopt AUTO_PUSHD
+setopt PUSHD_IGNORE_DUPS
+setopt PUSHD_SILENT
+setopt INTERACTIVE_COMMENTS
+setopt COMPLETE_IN_WORD
+setopt ALWAYS_TO_END
+setopt AUTO_MENU
+setopt NO_BEEP
+unsetopt FLOW_CONTROL
+
+KEYTIMEOUT=1
+
+# ─────────────────────────────────────────────────────────────
+# Completions
+# ─────────────────────────────────────────────────────────────
+zmodload zsh/complist
+
+autoload -Uz compinit
+compinit -i
+
+zstyle ':completion:*' use-cache on
+zstyle ':completion:*' cache-path "$HOME/.cache/zsh"
 zstyle ':completion:*' menu select
-zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
-zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
-zstyle ':completion:*' verbose yes
-zstyle ':completion:*' group-name ''
-zstyle ':completion:*' format '[%d]'
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+zstyle ':completion:*' special-dirs true
+zstyle ':completion:*' squeeze-slashes true
+zstyle ':completion:*' list-colors 'di=34:ln=35:so=32:pi=33:ex=31:bd=34;46:cd=34;43:su=30;41:sg=30;46:tw=30;42:ow=34;42'
+zstyle ':completion:*:descriptions' format '%F{magenta}%B%d%f%b'
+zstyle ':completion:*:messages' format '%F{yellow}%d%f'
+zstyle ':completion:*:warnings' format '%F{red}%d%f'
 
-# ─── Zsh Plugins (Gentoo / Local Fallback) ─────────────────────────
-# Tenta carregar os plugins do Portage primeiro, depois cai para o seu diretório local
-local plugin_paths=(
-  "/usr/share/zsh/site-functions"
-  "/usr/share/zsh/site-contrib"
-  "$HOME/.zsh"
-)
+# ─────────────────────────────────────────────────────────────
+# Plugins zsh
+# ─────────────────────────────────────────────────────────────
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=242'
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+ZSH_AUTOSUGGEST_USE_ASYNC=1
+source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
 
-for p_path in $plugin_paths; do
-  [[ -f "$p_path/zsh-autosuggestions/zsh-autosuggestions.zsh" ]] && source "$p_path/zsh-autosuggestions/zsh-autosuggestions.zsh"
-  [[ -f "$p_path/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]] && source "$p_path/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
-  [[ -f "$p_path/zsh-completions/zsh-completions.plugin.zsh" ]] && source "$p_path/zsh-completions/zsh-completions.plugin.zsh"
-done
+source /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh
 
-ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#565f89"
+bindkey -e
+bindkey '^[[A' history-substring-search-up
+bindkey '^[[B' history-substring-search-down
+bindkey '^P' history-substring-search-up
+bindkey '^N' history-substring-search-down
+bindkey '^[[H' beginning-of-line
+bindkey '^[[F' end-of-line
+bindkey '^[[3~' delete-char
+bindkey '^[[1;5C' forward-word
+bindkey '^[[1;5D' backward-word
+bindkey '^[[Z' reverse-menu-complete
 
-# ─── Terminal Title & Furry Prompt ─────────────────────────────────
-set_title() { print -Pn "\e]2;%n@%m: %~\a" }
-
-parse_git_branch() {
-  if command -v git &>/dev/null && git rev-parse --is-inside-work-tree &>/dev/null 2>&1; then
-    local branch dirty
-    branch=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null)
-    [[ -n $(git status --porcelain 2>/dev/null) ]] && dirty="%F{203}✦"
-    print -n "─[%F{212}${branch}${dirty}%F{141}]"
-  fi
-}
-
-parse_bg_jobs() {
-  local jobs_num=$(jobs | wc -l)
-  (( jobs_num > 0 )) && print -n "─[%F{220}&${jobs_num}%F{141}]"
-}
-
-build_prompt() {
-  local git_info=$(parse_git_branch)
-  local jobs_info=$(parse_bg_jobs)
-  PROMPT="%F{141}┌─[%F{223}%*%F{141}]─[%F{117}%n@%m%F{141}]─[%F{120}%~%F{141}]${git_info}${jobs_info}
-└─%(?.%F{212}( ^w^ ).%F{203}( xwx )) %(?.%F{117}.%F{203})❯%f "
-}
-
-autoload -Uz add-zsh-hook
-add-zsh-hook precmd set_title
-add-zsh-hook precmd build_prompt
-
-# ─── LS Colors (Tokyo Night) ──────────────────────────────────────
-export LS_COLORS="di=1;38;2;125;207;255:ex=1;38;2;247;118;142:fi=38;2;192;202;245:ln=38;2;187;154;247:or=38;2;247;118;142:bd=38;2;224;175;104:cd=38;2;224;175;104:pi=38;2;158;206;106:so=38;2;125;207;255:sg=38;2;158;206;106:su=38;2;158;206;106:tw=38;2;125;207;255:ow=38;2;125;207;255:st=38;2;187;154;247:*.c=38;2;122;162;247:*.cpp=38;2;122;162;247:*.h=38;2;122;162;247:*.rs=38;2;224;175;104:*.py=38;2;158;206;106:*.js=38;2;224;175;104:*.ts=38;2;122;162;247:*.lua=38;2;125;207;255:*.md=38;2;192;202;245:*.txt=38;2;192;202;245:*.toml=38;2;158;206;106:*.json=38;2;224;175;104:*.yml=38;2;125;207;255:*.yaml=38;2;125;207;255:*.png=38;2;187;154;247:*.jpg=38;2;187;154;247:*.jpeg=38;2;187;154;247:*.svg=38;2;187;154;247:*.mp3=38;2;247;118;142:*.mp4=38;2;247;118;142:*.zip=38;2;224;175;104:*.tar=38;2;224;175;104:*.gz=38;2;224;175;104:*.7z=38;2;224;175;104:*.pdf=38;2;247;118;142"
-
-# ─── Aliases ───────────────────────────────────────────────────────
-# Gentoo / Portage Aliases
-alias em="sudo emerge -av"       # Instalar pacotes interativamente
-alias emsync="sudo emerge --sync" # Sincronizar a árvore do Portage
-alias emupdate="sudo emerge -uDNav @world" # Atualizar o sistema
-alias emdepclean="sudo emerge --depclean" # Limpar dependências órfãs
-
-# Modern CLI Replacements
-if command -v eza &>/dev/null; then
-  alias ls='eza --icons=always --color=auto'
-  alias ll='eza -lah --icons=always --color=auto --group-directories-first'
-  alias l='eza -CF --icons=always --color=auto'
-  alias la='eza -a --icons=always --color=auto'
-  alias lt='eza -T --icons=always --color=auto'
-  alias tree='eza -T --icons=always --color=auto'
-else
-  alias ls='ls --color=auto'
-  alias ll='ls -lah --color=auto'
-  alias l='ls -C --color=auto'
+# fzf — Ctrl+R, Ctrl+T e Alt+C
+if (( $+commands[fzf] )) && [[ -t 0 && -t 1 ]]; then
+  source <(fzf --zsh)
 fi
 
-# Utility Aliases
-alias egrep='egrep --color=auto'
-alias fgrep='fgrep --color=auto'
-alias rm='rm -i'
-alias cp='cp -i'
-alias mv='mv -i'
-alias c='clear'
+export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
+export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
+export FZF_DEFAULT_OPTS="--height 60% --layout=reverse --border=rounded --info=inline-right --prompt='🐾 ' --pointer='❯' --marker='✓' --color=bg+:#313244,bg:#1e1e2e,spinner:#f5e0dc,hl:#f38ba8,fg:#cdd6f4,header:#f38ba8,info:#cba6f7,pointer:#f5c2e7,marker:#a6e3a1,fg+:#cdd6f4,preview-bg:#181825,prompt:#cba6f7,hl+:#f38ba8,selected-bg:#45475a,border:#6c7086"
+export FZF_CTRL_T_OPTS="--preview 'bat --style=numbers --color=always --line-range=:200 {}' --preview-window=right:60%:border-left"
+export FZF_CTRL_R_OPTS="--preview 'echo {}' --preview-window=down:30%:wrap"
+export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --icons=auto --color=always {}'"
+
+# zoxide — `z pasta` para pular diretórios frequentes
+if (( $+commands[zoxide] )); then
+  eval "$(zoxide init zsh --cmd z)"
+fi
+
+# syntax highlighting por último entre os widgets
+source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets pattern cursor)
+ZSH_HIGHLIGHT_STYLES[command]='fg=magenta,bold'
+ZSH_HIGHLIGHT_STYLES[builtin]='fg=magenta'
+ZSH_HIGHLIGHT_STYLES[alias]='fg=magenta'
+ZSH_HIGHLIGHT_STYLES[function]='fg=magenta'
+ZSH_HIGHLIGHT_STYLES[path]='fg=cyan,underline'
+ZSH_HIGHLIGHT_STYLES[globbing]='fg=yellow'
+ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=red,bold'
+ZSH_HIGHLIGHT_STYLES[single-quoted-argument]='fg=green'
+ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=green'
+ZSH_HIGHLIGHT_STYLES[comment]='fg=242'
+
+# ─────────────────────────────────────────────────────────────
+# Cores para man / less
+# ─────────────────────────────────────────────────────────────
+export LESS_TERMCAP_mb=$'\e[1;35m'
+export LESS_TERMCAP_md=$'\e[1;35m'
+export LESS_TERMCAP_me=$'\e[0m'
+export LESS_TERMCAP_so=$'\e[1;44;37m'
+export LESS_TERMCAP_se=$'\e[0m'
+export LESS_TERMCAP_us=$'\e[1;4;36m'
+export LESS_TERMCAP_ue=$'\e[0m'
+
+# ─────────────────────────────────────────────────────────────
+# Aliases — listagem e leitura
+# ─────────────────────────────────────────────────────────────
+alias ls='eza --icons=auto --group-directories-first'
+alias l='eza -l --icons=auto --group-directories-first'
+alias ll='eza -lh --icons=auto --group-directories-first --git'
+alias la='eza -lah --icons=auto --group-directories-first --git'
+alias lt='eza --tree --level=2 --icons=auto --group-directories-first'
+alias tree='eza --tree --level=3 --icons=auto --group-directories-first'
+
+alias cat='bat --style=plain --paging=never'
+alias catn='bat --style=numbers --paging=never'
+alias f='fd'
+alias grep='grep --color=auto'
+alias diff='diff --color=auto'
+alias ip='ip -color=auto'
+
+# ─────────────────────────────────────────────────────────────
+# Aliases — sistema
+# ─────────────────────────────────────────────────────────────
+alias pac='sudo pacman'
+alias update='sudo pacman -Syu'
+alias install='sudo pacman -S'
+alias remove='sudo pacman -Rns'
+alias search='pacman -Ss'
+alias sysinfo='fastfetch --config ~/.config/fastfetch/config.jsonc'
+
+alias df='df -h'
+alias du='du -h'
+alias free='free -h'
+alias ports='ss -tulpn'
+alias path='print -l $path'
+alias open='xdg-open'
+alias edit='micro'
+alias rm='rm -I --preserve-root'
+
+# ─────────────────────────────────────────────────────────────
+# Aliases — navegação e git
+# ─────────────────────────────────────────────────────────────
 alias ..='cd ..'
 alias ...='cd ../..'
 alias ....='cd ../../..'
-alias vi='nvim'
-alias vim='nvim'
+alias reload='exec zsh'
+alias q='exit'
+alias c='clear'
+alias please='pls'
+alias p='paw'
 
-# Modern Commands Check
-command -v rg &>/dev/null && alias g='rg'
-command -v bat &>/dev/null && alias b='bat --paging=never'
-command -v dust &>/dev/null && alias du='dust'
-command -v duf &>/dev/null && alias df='duf'
-command -v htop &>/dev/null && alias top='htop'
-command -v procs &>/dev/null && alias ps='procs'
+alias g='git'
+alias gs='git status'
+alias ga='git add'
+alias gc='git commit'
+alias gp='git push'
+alias gl='git log --oneline --graph --decorate -15'
+alias gd='git diff'
 
-# ─── Functions ─────────────────────────────────────────────────────
-mkcd() { mkdir -p "$1" && cd "$1" }
+# ─────────────────────────────────────────────────────────────
+# Funções fofas
+# ─────────────────────────────────────────────────────────────
+paw() {
+  local -a msgs=(
+    "mrrp! 🐾"
+    "nya~ ✨"
+    "purrfeito! 💜"
+    "paw-sitivamente incrível!"
+    "big stretch! 🐈"
+    "ronronado de aprovação~"
+    "cauda abanando de felicidade!"
+  )
+  print -P "%F{magenta}${msgs[$((RANDOM % ${#msgs[@]} + 1))]}%f"
+}
 
-extrair() {
-  if [[ -f "$1" ]]; then
-    case "$1" in
-      *.tar.bz2|*.tbz2) tar xvjf "$1"   ;;
-      *.tar.gz|*.tgz)   tar xvzf "$1"   ;;
-      *.tar)            tar xvf "$1"    ;;
-      *.bz2)            bunzip2 "$1"    ;;
-      *.rar)            unrar x "$1"    ;;
-      *.gz)             gunzip "$1"     ;;
-      *.zip)            unzip "$1"      ;;
-      *.Z)              uncompress "$1" ;;
-      *.7z)             7z x "$1"       ;;
-      *)                echo "Não sei como extrair '$1'..." ;;
-    esac
+pls() {
+  if (( $# == 0 )); then
+    print -P "%F{yellow}🐾 Uso: pls <comando>%f"
+    return 1
+  fi
+  print -P "%F{magenta}🐾 pedindo com jeitinho...%f"
+  sudo "$@"
+}
+
+mkcd() {
+  if (( $# == 0 )); then
+    print -P "%F{yellow}🐾 Uso: mkcd <pasta>%f"
+    return 1
+  fi
+  mkdir -p -- "$1" && cd -- "$1"
+}
+
+cleanup() {
+  local -a orphans
+  orphans=(${(f)"$(pacman -Qtdq 2>/dev/null)"})
+  orphans=(${orphans:#})
+  if (( ${#orphans} > 0 )); then
+    print -P "%F{cyan}🐾 Removendo ${#orphans} pacote(s) órfão(s)...%f"
+    sudo pacman -Rns "${orphans[@]}"
   else
-    echo "'$1' não é um ficheiro válido!"
+    print -P "%F{green}🐾 Nenhum órfão para limpar.%f"
   fi
 }
 
-# ─── Integrations ──────────────────────────────────────────────────
-if command -v fzf &>/dev/null; then
-  source <(fzf --zsh)
-  export FZF_DEFAULT_OPTS="--color=bg+:#1f2335,bg:#1a1b26,spinner:#7dcfff,hl:#7aa2f7,fg:#c0caf5,header:#7dcfff,info:#e0af68,pointer:#7aa2f7,marker:#f7768e,fg+:#c0caf5,prompt:#7dcfff,hl+:#7aa2f7"
+ajuda() {
+  local -a rows=(
+    "ls · ll · la · lt|listar arquivos com ícones"
+    "cat arquivo|ver colorido (bat)"
+    "f nome|buscar arquivos (fd)"
+    "rg texto|buscar conteúdo (ripgrep)"
+    "z pasta|pular para pasta frequente"
+    "Ctrl+R|buscar no histórico (fzf)"
+    "update|atualizar o sistema"
+    "install pacote|instalar pacote"
+    "remove pacote|remover pacote"
+    "search termo|buscar pacote"
+    "cleanup|limpar pacotes órfãos"
+    "pls comando|rodar com sudo"
+    "mkcd pasta|criar e entrar na pasta"
+    "sysinfo|ver informações do sistema"
+    "reload|recarregar o zsh"
+    "paw|mensagem fofa"
+  )
+  print -P "%F{magenta}%B🐾  Guia rápido do terminal%f%b"
+  print -P "%F{blue}──────────────────────────────────────────────%f"
+  local row cmd desc
+  for row in "${rows[@]}"; do
+    cmd="${row%%|*}"
+    desc="${row#*|}"
+    print -P "  %F{cyan}${(r:20:)cmd}%f ${desc}"
+  done
+  print -P "%F{blue}──────────────────────────────────────────────%f"
+  print -P "  %F{green}Tab%f completar · %F{green}Ctrl+C%f cancelar · %F{green}Ctrl+L%f limpar"
+}
+
+# ─────────────────────────────────────────────────────────────
+# Prompt
+# ─────────────────────────────────────────────────────────────
+if (( $+commands[starship] )); then
+  eval "$(starship init zsh)"
 fi
 
-command -v zoxide &>/dev/null && eval "$(zoxide init zsh)"
+# ─────────────────────────────────────────────────────────────
+# Banner fofo ao abrir o terminal
+# FURRY_FASTFETCH=0 desativa.
+# ─────────────────────────────────────────────────────────────
+if [[ -t 1 && ${FURRY_FASTFETCH:-1} != 0 ]] && (( $+commands[fastfetch] )); then
+  if (( ${COLUMNS:-80} >= 80 )); then
+    fastfetch --config "$HOME/.config/fastfetch/config.jsonc"
+  fi
+fi
 
-# ─── Greeting ──────────────────────────────────────────────────────
-command -v fastfetch &>/dev/null && fastfetch
-# ─── Keybindings (Ctrl + Setas) ──────────────────────────────────
-bindkey -e                           # Garante modo Emacs (padrão)
-bindkey "^[[1;5C" forward-word       # Ctrl + Seta Direita
-bindkey "^[[1;5D" backward-word      # Ctrl + Seta Esquerda
-bindkey "^[[5C"   forward-word       # Variação de Ctrl + Seta Direita
-bindkey "^[[5D"   backward-word      # Variação de Ctrl + Seta Esquerda
-bindkey "^[Oc"    forward-word       # Variação para alguns emuladores
-bindkey "^[Od"    backward-word      # Variação para alguns emuladores
+# >>> Codex installer >>>
+export PATH="/home/iris/.local/bin:$PATH"
+# <<< Codex installer <<<

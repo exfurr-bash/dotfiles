@@ -13,3 +13,13 @@
 
 # Diretórios temporários
 .var/
+
+# Micro (backups, buffers e estado da sessão)
+.config/micro/backups/
+.config/micro/buffers/
+
+# Arquivos de exemplo/backup
+*.bak
+
+# Configs locais com credenciais
+.config/opencode/service.json
